@@ -580,6 +580,24 @@ function othersFirstNames(person) {
   return listNames(names);
 }
 
+function clip(text, max = 140) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1).replace(/\s+\S*$/, "");
+  return `${cut || clean.slice(0, max - 1)}…`;
+}
+
+function libraryCard(doc) {
+  return `
+    <button class="doc-card" type="button" data-action="open-doc" data-id="${doc.id}">
+      <span class="kicker ${doc.kind === "project" ? "kind-project" : "kind-corporate"}">${esc(doc.kind === "project" ? "Project" : "Corporate")}${doc.project ? ` · ${esc(doc.project)}` : ""}</span>
+      <h3>${esc(doc.title)}</h3>
+      <p class="dek">${esc(clip(doc.summary || doc.paragraphs[0]))}</p>
+      <p class="meta">${esc(filedLabel(doc))}</p>
+    </button>
+  `;
+}
+
 function filedLabel(doc) {
   if (doc.historical) return `On file · ${doc.year}`;
   return `Added ${formatWhen(doc.addedAt)} · ${doc.addedBy}`;
@@ -604,7 +622,7 @@ function toast(text) {
 
 function renderNav(current) {
   return NAV.map((item) => `
-    <button class="${current === "sidebar" ? "nav-btn" : "tab-btn"}" type="button" data-action="go" data-route="${item.id}" aria-current="${navActive() === item.id ? "page" : "false"}">
+    <button class="${current === "sidebar" ? "nav-btn" : "tab-btn"}" type="button" data-action="go" data-route="${item.id}" ${navActive() === item.id ? 'aria-current="page"' : ""}>
       ${icon(item.icon)}
       <span>${item.label}</span>
     </button>
@@ -614,7 +632,7 @@ function renderNav(current) {
 function renderPeopleMenu(person) {
   if (!state.peopleOpen) return "";
   const options = PEOPLE.map((item) => `
-    <button class="person-option" type="button" data-action="switch-person" data-id="${item.id}" aria-current="${item.id === person.id}">
+    <button class="person-option" type="button" data-action="switch-person" data-id="${item.id}" ${item.id === person.id ? 'aria-current="true"' : ""}>
       <span class="avatar tiny" style="background:${item.color}">${item.initials}</span>
       <span><strong>${esc(item.name)}</strong><small>${esc(item.role)}</small></span>
       ${item.id === person.id ? `<span class="check">${icon("check")}</span>` : ""}
@@ -926,16 +944,7 @@ function renderLibrary() {
     ["project", "Project"],
     ["historical", "On file"],
   ];
-  const cards = docs.length
-    ? docs.map((doc) => `
-      <button class="doc-card" type="button" data-action="open-doc" data-id="${doc.id}">
-        <span class="kicker ${doc.kind === "project" ? "kind-project" : "kind-corporate"}">${esc(doc.kind === "project" ? "Project" : "Corporate")}${doc.project ? ` · ${esc(doc.project)}` : ""}</span>
-        <h3>${esc(doc.title)}</h3>
-        <p class="dek">${esc(doc.summary || doc.paragraphs[0])}</p>
-        <p class="meta">${esc(filedLabel(doc))}</p>
-      </button>
-    `).join("")
-    : `<p class="empty">Nothing in the library matches that.</p>`;
+  const cards = docs.length ? docs.map(libraryCard).join("") : `<p class="empty">Nothing in the library matches that.</p>`;
   return `
     <div class="page">
       <div class="page-head">
@@ -1016,10 +1025,10 @@ function renderAdd() {
         <button class="btn ghost" type="button" data-action="go" data-route="library">Back to library</button>
       </div>
       <form id="add-form" class="panel">
-        <div class="field">
+        <label class="field">
           <span>Title</span>
           <input name="title" value="${esc(draft.title)}" placeholder="Closeout, constraint, or decision" autocomplete="off">
-        </div>
+        </label>
         <fieldset style="border:0;padding:14px 0 0;margin:0">
           <legend class="field" style="padding:0"><span>Kind</span></legend>
           <div class="choice-row" style="margin-top:8px">
@@ -1093,6 +1102,7 @@ function openDoc(id) {
 function closeReader() {
   const reader = document.getElementById("reader");
   if (reader.open) reader.close();
+  reader.innerHTML = "";
 }
 
 function startPrivateAsk(query) {
@@ -1244,7 +1254,7 @@ function fileDocument() {
     year: new Date().getFullYear(),
     historical: false,
     order: Date.now(),
-    summary: paragraphs[0].slice(0, 140),
+    summary: clip(paragraphs[0]),
     tags: uniqueWords(`${title} ${project}`),
     paragraphs,
     addedAt: new Date().toISOString(),
@@ -1411,14 +1421,7 @@ function onInput(event) {
     state.libraryFilter = previous;
     const markup = filteredDocs();
     list.innerHTML = markup.length
-      ? markup.map((doc) => `
-        <button class="doc-card" type="button" data-action="open-doc" data-id="${doc.id}">
-          <span class="kicker ${doc.kind === "project" ? "kind-project" : "kind-corporate"}">${esc(doc.kind === "project" ? "Project" : "Corporate")}${doc.project ? ` · ${esc(doc.project)}` : ""}</span>
-          <h3>${esc(doc.title)}</h3>
-          <p class="dek">${esc(doc.summary || doc.paragraphs[0])}</p>
-          <p class="meta">${esc(filedLabel(doc))}</p>
-        </button>
-      `).join("")
+      ? markup.map(libraryCard).join("")
       : `<p class="empty">Nothing in the library matches that.</p>`;
   }
   if (event.target.closest("#add-form")) {
