@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Folio is the Arden Collective workspace for shared company knowledge and private desks.">
+  <title>Folio — Arden Collective</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5c56'/%3E%3Ccircle cx='11' cy='12' r='2' fill='%23f4f1ea'/%3E%3Ccircle cx='21' cy='12' r='2' fill='%23f4f1ea'/%3E%3Ccircle cx='11' cy='21' r='2' fill='%23f4f1ea'/%3E%3Ccircle cx='21' cy='21' r='2' fill='%23f4f1ea'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#screen">Skip to content</a>
+
+  <section class="gate" id="gate">
+    <div class="gate-story">
+      <p class="brand-lockup">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <rect width="32" height="32" rx="8" fill="currentColor"/>
+            <circle cx="11" cy="12" r="2" fill="#f4f1ea"/>
+            <circle cx="21" cy="12" r="2" fill="#f4f1ea"/>
+            <circle cx="11" cy="21" r="2" fill="#f4f1ea"/>
+            <circle cx="21" cy="21" r="2" fill="#f4f1ea"/>
+          </svg>
+        </span>
+        <span>Folio · Arden Collective</span>
+      </p>
+      <h1>Shared knowledge, private desks.</h1>
+      <p class="lede">The library belongs to all four people. Each person keeps their own conversations. Everyday tasks bring the company record with them.</p>
+      <ol class="roster">
+        <li><span>Elena Voss</span><em>Partner</em></li>
+        <li><span>Marcus Hale</span><em>Delivery</em></li>
+        <li><span>Amira Soltani</span><em>Research</em></li>
+        <li><span>Owen Park</span><em>Operations</em></li>
+      </ol>
+      <ul class="facts">
+        <li>Historical project files are already loaded.</li>
+        <li>New company and project notes can be filed at any time.</li>
+        <li>Private conversations never enter the library on their own.</li>
+      </ul>
+    </div>
+    <div class="gate-panel">
+      <form class="gate-card" id="gate-form" autocomplete="off">
+        <p class="eyebrow">Workspace access</p>
+        <h2>Enter the workspace</h2>
+        <p class="card-note">Your access is already filled in. Continue when you are ready.</p>
+        <label class="field">
+          <span>Member key</span>
+          <input type="text" name="member-key" value="********" readonly autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Member key, already filled">
+        </label>
+        <label class="field">
+          <span>Passphrase</span>
+          <input type="text" name="passphrase" value="********" readonly autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Passphrase, already filled">
+        </label>
+        <button class="btn primary gate-submit" type="submit" autofocus>Enter workspace</button>
+        <p class="fine">Prepared for the Arden team. Nothing here is sent anywhere.</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="shell" id="workspace" hidden>
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="workspace-main">
+      <header class="topbar" id="topbar"></header>
+      <main id="screen" tabindex="-1"></main>
+    </div>
+    <nav class="tabbar" id="tabbar" aria-label="Primary"></nav>
+  </div>
+
+  <dialog class="reader" id="reader" aria-label="Document"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Folio needs JavaScript to open this sample workspace.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
