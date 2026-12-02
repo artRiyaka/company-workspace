@@ -164,7 +164,7 @@ const DOCS = [
     tags: ["brightline", "fallback", "shift", "held", "staffed"],
     paragraphs: [
       "Both sites are staffed from 05:00 to 22:00 local.",
-      "If the console is down at 05:00, the lead uses the printed run sheet dated the previous evening.",
+      "If the console is down at the start of a shift, the fallback is the printed run sheet dated the previous evening.",
       "Dispatchers asked for plain status words: waiting, rolling, held, done. No coded abbreviations on the main board.",
       "The fuel-card system is out of scope.",
       "A held load must be visible without opening a second page.",
@@ -183,8 +183,7 @@ const DOCS = [
     paragraphs: [
       "The inventory pilot covered four stores. A fifth store stayed on the old count sheet as a control.",
       "The weekly rhythm was a Monday exception list, a Wednesday supplier chase, and a Friday one-paragraph note to the founder.",
-      "The founder reads on a phone before the stores open. Notes longer than a short screen were not read.",
-      "Lead with the stores that missed count, the reason, and the single ask. Keep the method detail in the library.",
+      "The founder reads on a phone before the stores open. The Friday note leads with the stores that missed count, the reason, and the single ask. Notes longer than a short screen were not read.",
     ],
   },
   {
@@ -467,13 +466,17 @@ function buildAnswer(query, task) {
       suggestions: [],
     };
   }
-  const sections = hits
-    .map((hit) => ({
-      docId: hit.doc.id,
-      paragraphs: [hit.paragraph],
-      automatic: !!hit.automatic,
-    }))
-    .sort((a, b) => Number(a.automatic) - Number(b.automatic));
+  const grouped = [];
+  hits.forEach((hit) => {
+    let section = grouped.find((item) => item.docId === hit.doc.id);
+    if (!section) {
+      section = { docId: hit.doc.id, paragraphs: [], automatic: false };
+      grouped.push(section);
+    }
+    section.paragraphs.push(hit.paragraph);
+    section.automatic = section.automatic || !!hit.automatic;
+  });
+  const sections = grouped.sort((a, b) => Number(a.automatic) - Number(b.automatic));
   const seen = new Set();
   const sources = [];
   sections.forEach((section) => {

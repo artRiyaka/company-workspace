@@ -541,10 +541,11 @@ h1, h2, .serif {
 .ask-row, .composer, .row-actions, .choice-row, .chips, .filters {
   display: flex;
   gap: 8px;
-  flex-wrap: wrap;
 }
 
+.ask-row, .row-actions, .chips, .filters { flex-wrap: wrap; }
 .ask-row input { flex: 1 1 200px; }
+.composer { flex-wrap: nowrap; align-items: flex-end; }
 
 .ask-row input {
   flex: 1;
